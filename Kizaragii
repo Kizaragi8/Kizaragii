@@ -1,0 +1,29 @@
+local M = {}
+
+function M.Start()
+	local Players = game:GetService("Players")
+	local player = Players.LocalPlayer
+	local character = player.Character or player.CharacterAdded:Wait()
+	local humanoid = character:WaitForChild("Humanoid")
+	local hrp = character:WaitForChild("HumanoidRootPart")
+
+	local shuttlecock = workspace:WaitForChild("Shuttlecock")
+
+	local MAX_DISTANCE = 25
+	local offset = Vector3.new(0, 3, 0)
+	local cooldown = false
+
+	humanoid.StateChanged:Connect(function(_, newState)
+		if newState == Enum.HumanoidStateType.Freefall and not cooldown then
+			local distance = (hrp.Position - shuttlecock.Position).Magnitude
+			if distance <= MAX_DISTANCE then
+				cooldown = true
+				hrp.CFrame = shuttlecock.CFrame + offset
+				task.wait(0.4)
+				cooldown = false
+			end
+		end
+	end)
+end
+
+return M
